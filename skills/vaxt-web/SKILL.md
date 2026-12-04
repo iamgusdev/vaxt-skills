@@ -14,8 +14,8 @@ Follow these guardrails whenever building or modifying `vaxt-web`.
    - Pagination uses `page`, `size`, `items`, `total` (`PageRequest` / `PageResult` via `getPage`). Never introduce `pageNum`, `pageSize`, or `pages` mapping.
    - Auth targets `VaxtAuthController` directly: `/auth/captcha` returns JSON `{ data: { captchaId, content } }`, `/auth/login` and `/auth/refresh` return `{ token, expiresIn }`, and refresh/logout rely on `same-origin` HttpOnly cookies serialized under `vaxt:refresh`. Never invent `refreshSessionId` or `X-Refresh-Session`.
 2. **Decouple directories from menu hierarchy**:
-   - Keep `src/pages/` flat (`index.vue`, `login.vue`, `menus.vue`, `organizations.vue`, `positions.vue`, `roles.vue`, `users.vue`). `src/router/index.ts` resolves dynamic routes via `resolvePageComponent(path)` (exact match with leaf-segment fallback).
-   - Never create `pages/system/`, `components/system/`, `composables/system/`, or `types/system/` mirrors. Place files by role: `src/assets/`, `src/components/{crud,layout,menus,users}/`, `src/composables/`, `src/layouts/`, `src/services/`, `src/stores/`, `src/types/`, `src/utils/`.
+   - Keep `src/pages/` flat (`index.vue`, `login.vue`, `menus.vue`, `organizations.vue`, `positions.vue`, `roles.vue`, `users.vue`), placing large single-page components under `src/pages/_components/` (excluded by `!../pages/**/_*/**` in `src/router/index.ts`, which resolves dynamic routes via `resolvePageComponent(path)`).
+   - Never create `pages/system/`, `components/system/`, `composables/system/`, or `types/system/` mirrors. Place files by role: `src/assets/`, `src/components/{crud,layout}/` (`PascalCase`), `src/composables/`, `src/layouts/`, `src/services/`, `src/stores/`, `src/types/`, `src/utils/`.
 3. **Explicit imports and minimal dependencies**:
    - Import every `antdv-next` and local component explicitly. Never re-enable `unplugin-vue-components` auto-imports or add `element-plus`.
    - Control UI permission visibility with `v-if="allowed(...)"` or `hasPermission(...)` from `useSessionProfile()`. Do not add a `v-permission` directive.

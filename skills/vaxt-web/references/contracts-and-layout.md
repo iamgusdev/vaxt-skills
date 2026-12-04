@@ -17,10 +17,10 @@
 | Directory | Contents |
 | --- | --- |
 | `src/assets/` | `styles/main.css`, `images/` |
-| `src/components/` | `layout/`, `crud/`, domain form components (`menus/`, `users/`), shared UI (`list-pagination.vue`, `menu-icon.vue`, `request-activity.vue`) |
+| `src/components/` | Shared `PascalCase` UI (`ListPagination.vue`, `MenuIcon.vue`), `layout/`, and `crud/` |
 | `src/composables/` | `use*.ts` composables (`login/`, `useListPagination.ts`, `useGroupEditor.ts`, `useTreeRecords.ts`, `useSystemPermissions.ts`, etc.) |
 | `src/layouts/` | Pure layout shells (`default.vue`) |
-| `src/pages/` | Flat route entry `.vue` files only |
+| `src/pages/` | Flat route entry `.vue` files plus `_components/` for page-scoped split components |
 | `src/services/` | `auth/`, `http/`, and one folder per backend resource (`menus/`, `organizations/`, `positions/`, `roles/`, `users/`) |
 | `src/stores/` | `auth.ts`, `session-profile.ts` |
 | `src/types/` | All shared & form TypeScript interfaces (`crud.ts`, `menu.ts`, `menu-form.ts`, etc.) |
