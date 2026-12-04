@@ -19,12 +19,12 @@
 | `src/assets/` | `styles/main.css`, `images/` |
 | `src/components/` | `layout/`, `crud/`, domain form components (`menus/`, `users/`), shared UI (`list-pagination.vue`, `menu-icon.vue`, `request-activity.vue`) |
 | `src/composables/` | `use*.ts` composables (`login/`, `useListPagination.ts`, `useGroupEditor.ts`, `useTreeRecords.ts`, `useSystemPermissions.ts`, etc.) |
-| `src/constants/` | Shared constants (`login.ts`, `menus.ts`, `table-columns.ts`) |
 | `src/layouts/` | Pure layout shells (`default.vue`) |
 | `src/pages/` | Flat route entry `.vue` files only |
 | `src/services/` | `auth/`, `http/`, and one folder per backend resource (`menus/`, `organizations/`, `positions/`, `roles/`, `users/`) |
 | `src/stores/` | `auth.ts`, `session-profile.ts` |
 | `src/types/` | All shared & form TypeScript interfaces (`crud.ts`, `menu.ts`, `menu-form.ts`, etc.) |
+| `src/utils/` | Pure helpers (`table-columns.ts`, `tree-records.ts`, `menu-icons.ts`) |
 
 ## 3. Adding a New Page / Module
 
