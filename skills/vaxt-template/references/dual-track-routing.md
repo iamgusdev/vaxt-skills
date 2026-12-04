@@ -18,6 +18,7 @@ Use when the domain has no state machine:
 - Flat structure: `domain/` (`record` models + `DomainError` enum), `repository/` (MyBatis `@Mapper` + repository), `commands/`, and `queries/`.
 - Exempt from `Decider`; command slices call the repository directly and return `ApiResponse<T>`.
 - Use `PageQuery` and `PageResult` (`LIMIT/OFFSET` in SQL + `PageResult.map(...)`) for paginated list queries.
+- If a MyBatis mapper uses XML, place `*Mapper.xml` in the same `repository/` package next to `*Mapper.java` (not under `src/main/resources/`). `pom.xml` copies `src/main/java/**/*.xml` and `mybatis.mapper-locations` scans `classpath*:com/valcub/**/repository/*.xml`.
 
 ## Slice DTOs, `shared/`, and `modules/auth/` conventions
 
