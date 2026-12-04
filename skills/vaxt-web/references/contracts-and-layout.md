@@ -18,12 +18,12 @@
 | --- | --- |
 | `src/assets/` | `styles/main.css`, `images/` |
 | `src/components/` | Flat `PascalCase` shared & layout components (`AppHeader.vue`, `ListPagination.vue`, `MenuIcon.vue`, `TreeSidebar.vue`, etc.) |
-| `src/composables/` | Flat `use*.ts` composables (`useListPagination.ts`, `useGroupEditor.ts`, `useTreeRecords.ts`, `useLoginForm.ts`, etc.) |
+| `src/composables/` | Flat `use*.ts` composables (`useListPagination.ts`, `useLoginForm.ts`, `useModal.ts`, etc.) |
 | `src/layouts/` | Pure layout shells (`default.vue`) |
 | `src/pages/` | Flat route entry `.vue` files plus flat `_components/` for page-scoped split components |
 | `src/services/` | `auth/`, `http/`, and one folder per backend resource (`menus/`, `organizations/`, `positions/`, `roles/`, `users/`) |
 | `src/stores/` | `auth.ts`, `session-profile.ts` |
-| `src/types/` | Cohesive domain & shared TypeScript interfaces (`common.ts`, `auth.ts`, `access-group.ts`, `crud.ts`, `menu.ts`, `organization.ts`, `user.ts`) |
+| `src/types/` | Cohesive domain & shared TypeScript interfaces (`common.ts`, `auth.ts`, `access-group.ts`, `menu.ts`, `organization.ts`, `user.ts`) |
 | `src/utils/` | Pure helpers (`table-columns.ts`, `tree-records.ts`, `menu-icons.ts`) |
 
 ## 3. Adding a New Page / Module
