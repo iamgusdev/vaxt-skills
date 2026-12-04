@@ -1,0 +1,34 @@
+# Contracts, Layout, and Component Patterns
+
+## 1. HTTP, Pagination, and Auth
+
+- **HTTP client** (`src/services/http/`):
+  - `readHttpResponse`: checks `response.ok` and `body.success === true && body.code === 'OK'`, returning `body.data`.
+  - `getPage<T>(endpoint, params)`: passes `PageRequest` (`page`, `size`) plus query filters directly to `alova.Get<PageResult<T>>`.
+  - `parseTokenResponse`: accepts `{ token: string, expiresIn?: number }` and returns `{ accessToken, expiresIn }`.
+- **Auth** (`src/services/auth/index.ts`, `src/stores/auth.ts`):
+  - `AuthSession` stores `{ accessToken }` under `vaxt.authSession` in `sessionStorage`.
+  - Refresh and logout serialize via `withRefreshSessionLock` (`navigator.locks.request('vaxt:refresh', run)`).
+- **Proxy** (`vite.config.ts`):
+  - `/api` proxies to `process.env.VITE_API_TARGET ?? 'http://localhost:8080'` with `/api` prefix stripped.
+
+## 2. Directory Responsibilities
+
+| Directory | Contents |
+| --- | --- |
+| `src/assets/` | `styles/main.css`, `images/` |
+| `src/components/` | `layout/`, `crud/`, domain form components (`menus/`, `users/`), shared UI (`list-pagination.vue`, `menu-icon.vue`, `request-activity.vue`) |
+| `src/composables/` | `use*.ts` composables (`login/`, `useListPagination.ts`, `useGroupEditor.ts`, `useTreeRecords.ts`, `useSystemPermissions.ts`, etc.) |
+| `src/constants/` | Shared constants (`login.ts`, `menus.ts`, `table-columns.ts`) |
+| `src/layouts/` | Pure layout shells (`default.vue`) |
+| `src/pages/` | Flat route entry `.vue` files only |
+| `src/services/` | `auth/`, `http/`, and one folder per backend resource (`menus/`, `organizations/`, `positions/`, `roles/`, `users/`) |
+| `src/stores/` | `auth.ts`, `session-profile.ts` |
+| `src/types/` | All shared & form TypeScript interfaces (`crud.ts`, `menu.ts`, `menu-form.ts`, etc.) |
+
+## 3. Adding a New Page / Module
+
+1. Add types in `src/types/<domain>.ts` and API client in `src/services/<domain>/index.ts` (returning `Promise<PageResult<T>>`, `Promise<{ id: string }>`, or `Promise<void>`).
+2. Add flat page component `src/pages/<domain>.vue` with explicit `antdv-next` and `@/components/*` imports.
+3. Gate actions with `useSystemPermissions` (`allowed(...)`) or `hasPermission(...)`.
+4. Add unit tests (`*.test.ts`) for any new service/composable logic and run `pnpm run ci`.
