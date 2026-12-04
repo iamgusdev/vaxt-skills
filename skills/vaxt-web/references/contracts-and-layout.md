@@ -2,7 +2,8 @@
 
 ## 1. HTTP, Pagination, and Auth
 
-- **HTTP client** (`src/services/http/`):
+- **HTTP client** (`src/services/http/index.ts`):
+  - Re-exports `ApiError`, `freshRequestOptions`, `getPage`, `parseTokenResponse`, `requestActivity`, and `TokenResponseType` as the single entry point.
   - `readHttpResponse`: checks `response.ok` and `body.success === true && body.code === 'OK'`, returning `body.data`.
   - `getPage<T>(endpoint, params)`: passes `PageRequest` (`page`, `size`) plus query filters directly to `alova.Get<PageResult<T>>`.
   - `parseTokenResponse`: accepts `{ token: string, expiresIn?: number }` and returns `{ accessToken, expiresIn }`.
@@ -17,9 +18,10 @@
 | Directory | Contents |
 | --- | --- |
 | `src/assets/` | `styles/main.css`, `images/` |
-| `src/components/` | Flat `PascalCase` shared & layout components (`AppHeader.vue`, `DataTree.vue`, `ListPagination.vue`, `MenuIcon.vue`, `NodeKindLabel.vue`, etc.) |
+| `src/components/` | Flat `PascalCase` reusable UI components (`DataTree.vue`, `ListPagination.vue`, `MenuIcon.vue`, `NodeKindLabel.vue`) |
 | `src/composables/` | Flat `use*.ts` composables (`useListPagination.ts`, `useLoginForm.ts`, `useModal.ts`, etc.) |
-| `src/layouts/` | Pure layout shells (`default.vue`) |
+| `src/constants/` | Shared UI & domain constants (`menus.ts`) |
+| `src/layouts/` | Layout shells (`default.vue`) plus `_components/` for layout-only shell modules (`AppHeader.vue`, `AppNavigation.vue`, `AppBreadcrumb.vue`, `AppMenuTabs.vue`) |
 | `src/pages/` | Flat route entry `.vue` files plus flat `_components/` for page-scoped split components |
 | `src/services/` | `auth/`, `http/`, and one folder per backend resource (`menus/`, `organizations/`, `positions/`, `roles/`, `users/`) |
 | `src/stores/` | `auth.ts`, `session-profile.ts` |
