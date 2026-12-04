@@ -17,7 +17,7 @@
 | Directory | Contents |
 | --- | --- |
 | `src/assets/` | `styles/main.css`, `images/` |
-| `src/components/` | Shared `PascalCase` UI (`ListPagination.vue`, `MenuIcon.vue`), `layout/`, and `crud/` |
+| `src/components/` | Flat `PascalCase` shared & layout components (`AppHeader.vue`, `ListPagination.vue`, `MenuIcon.vue`, `SearchForm.vue`, etc.) |
 | `src/composables/` | `use*.ts` composables (`login/`, `useListPagination.ts`, `useGroupEditor.ts`, `useTreeRecords.ts`, `useSystemPermissions.ts`, etc.) |
 | `src/layouts/` | Pure layout shells (`default.vue`) |
 | `src/pages/` | Flat route entry `.vue` files plus `_components/` for page-scoped split components |
