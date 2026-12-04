@@ -18,6 +18,7 @@
 | `401` | Unauthenticated or invalid/expired/revoked token | `AUTH_UNAUTHENTICATED` |
 | `403` | Access denied | `AUTH_FORBIDDEN` |
 | `404` | Endpoint not found (`NoResourceFoundException`) | `SYS_NOT_FOUND` |
+| `429` | Rate limit or lock contention (explicit `ResponseCode` usage) | `REQ_TOO_MANY_REQUESTS` |
 | `500` | Unhandled server error (logged with `traceId`) | `SYS_INTERNAL_ERROR` |
 
 ## Pagination (`com.valcub.vaxt.model`)

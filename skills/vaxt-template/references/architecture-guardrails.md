@@ -2,7 +2,11 @@
 
 ## ArchUnit rules (`ArchitectureGuardTest`)
 
-- `domain/` packages must have zero dependencies on Spring, Web, IO, or ORM frameworks.
+- `domain/` packages must not depend on any of these packages:
+  - Frameworks and serialization: `org.springframework..`, `jakarta.servlet..`, `jakarta.validation..`, `com.fasterxml.jackson..`
+  - Persistence and Redis: `org.apache.ibatis..`, `org.mybatis..`, `org.redisson..`, `org.springframework.data.redis..`, `java.sql..`
+  - Outer layers: `..repository..`, `..commands..`, `..queries..`, `..integrations..`, `..infra..`
+- Keep Jakarta Validation (`@NotBlank`, `@Min`, `@Valid`) and Jackson annotations on slice `Request`/`Response` records, never inside `domain/`.
 - `modules/<domainA>/` must not depend directly on `modules/<domainB>/`.
 - `@RestController` public methods must explicitly return `com.valcub.vaxt.model.ApiResponse`.
 

@@ -18,3 +18,9 @@ Use when the domain has no state machine:
 - Flat structure: `domain/` (`record` models + `DomainError` enum), `repository/` (MyBatis `@Mapper` + repository), `commands/`, and `queries/`.
 - Exempt from `Decider`; command slices call the repository directly and return `ApiResponse<T>`.
 - Use `PageQuery` and `PageResult` (`LIMIT/OFFSET` in SQL + `PageResult.map(...)`) for paginated list queries.
+
+## Slice DTOs, `shared/`, and `modules/auth/` conventions
+
+- Define `public record Request(...)` and `public record Response(...)` as nested records inside each `@RestController` slice class (for example `CreateOrder`, `PayOrder`, `Login`) with a single `handle(...)` endpoint method. Do not create a separate `dto/` package.
+- Put cross-domain value objects in `shared/vo/` (such as `Money`, `Email`), pure cross-domain rules in `shared/domain/`, and integration events in `shared/events/`.
+- In `modules/auth/`, only implement application-specific `Login`, `GetProfile`, and `UserCredentialsProvider`. Do not reimplement `/auth/captcha`, `/auth/refresh`, or `/auth/logout` provided by `vaxt`.
