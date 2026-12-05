@@ -4,11 +4,12 @@
 
 # Vaxt Skills
 
-Official Agent Skills repository for [`vaxt`](https://github.com/iamgusdev/vaxt) and [`vaxt-template`](https://github.com/iamgusdev/vaxt-template).
+Official Agent Skills repository for [`vaxt`](https://github.com/iamgusdev/vaxt), [`vaxt-template`](https://github.com/iamgusdev/vaxt-template), and [`vaxt-web`](https://github.com/iamgusdev/vaxt-web).
 
-## Included Skill
+## Included skills
 
-- `skills/vaxt/`: Unified Agent Skill for `com.valcub:vaxt` and `vaxt-template` — covering DDL-First guardrails, Dual-Track Routing, MyBatis XML placement, cross-module read ports, security, i18n, `@EnableVaxtRedisson`, pagination, and ArchUnit rules.
+- `skills/vaxt/`: Agent Skill for `com.valcub:vaxt` and `vaxt-template`. Covers DDL-first guardrails, dual-track routing, MyBatis XML placement, cross-module read ports, security, i18n, `@EnableVaxtRedisson`, pagination, and ArchUnit rules.
+- `skills/vaxt-web/`: Agent Skill for `vaxt-web` (Vue 3, TypeScript, Vite, and `antdv-next`). Covers strict `vaxt` backend contracts, flat page layout, explicit component imports, session permission checks, and the `pnpm run ci` gate.
 
 ## Installation
 
@@ -18,14 +19,14 @@ Official Agent Skills repository for [`vaxt`](https://github.com/iamgusdev/vaxt)
 npx skills add iamgusdev/vaxt-skills
 ```
 
-### Option 2: Manual Installation (Antigravity / Cursor / Claude Code)
+### Option 2: Manual installation (Antigravity, Cursor, Claude Code)
 
-Clone this repository and copy or symlink the `vaxt` skill into your project `.agents/skills/` or global `~/.gemini/config/skills/` directory:
+Clone this repository and copy or symlink the skills you need (`vaxt`, `vaxt-web`, or both) into your project `.agents/skills/` or global `~/.gemini/config/skills/` directory:
 
 ```bash
 git clone https://github.com/iamgusdev/vaxt-skills.git
 mkdir -p .agents/skills
-cp -R vaxt-skills/skills/vaxt .agents/skills/
+cp -R vaxt-skills/skills/vaxt vaxt-skills/skills/vaxt-web .agents/skills/
 ```
 
 ## Validation
