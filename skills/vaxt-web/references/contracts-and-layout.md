@@ -12,6 +12,9 @@
   - Refresh and logout serialize via `withRefreshSessionLock` (`navigator.locks.request('vaxt:refresh', run)`).
 - **Proxy** (`vite.config.ts`):
   - `/api` proxies to `process.env.VITE_API_TARGET ?? 'http://localhost:8080'` with `/api` prefix stripped.
+- **Resource endpoints & permissions**:
+  - Service endpoints map directly to resource roots (`/users`, `/menus`, `/organizations`, `/roles`, `/positions`) without a `/system` prefix.
+  - Permission checks (`useSystemPermissions`) format codes as `${area}:${operation}` (e.g., `users:query`, `roles:update`) without a `system:` prefix.
 
 ## 2. Directory Responsibilities
 

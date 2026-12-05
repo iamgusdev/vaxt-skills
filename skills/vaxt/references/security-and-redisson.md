@@ -19,9 +19,20 @@ return authenticator.authenticate(req.username(), req.password(), req.captchaId(
 
 When `vaxt.security.return-token-in-body=false`, tokens and epoch-second expirations are written to `VAXT_TOKEN`, `VAXT_TOKEN_EXPIRES_AT`, `VAXT_REFRESH_TOKEN`, and `VAXT_REFRESH_EXPIRES_AT`. `JwtAuthenticationFilter` checks `Authorization: Bearer <token>` first and falls back to `VAXT_TOKEN`.
 
-## Dual authority registration
+## Permission-based authorization (`@PreAuthorize`)
 
-Each role string in `CurrentUser.roles()` is registered as both `ROLE_<item>` and `<item>`, supporting both `hasRole('ADMIN')` and `hasAuthority('order:write')`.
+`VaxtSecurityAutoConfiguration` enables `@EnableMethodSecurity`, and `JwtAuthenticationFilter` registers every entry in `CurrentUser.roles()` as a `GrantedAuthority`.
+
+- Protect every non-public controller endpoint with `@PreAuthorize("hasAuthority('<resource>:<action>')")` (for example `users:query`, `menus:create`, `roles:update`, `positions:delete`, `organizations:query`).
+- Do **not** authorize by role name (`hasRole('ADMIN')`) or hardcode `"ADMIN"` / `"admin"` bypasses in controllers or `GetCurrentSession`. Grant permissions explicitly via `sys_group_member -> sys_group_menu -> sys_menu.permission`.
+- Mount endpoints directly at `/<resource>` (`/users`, `/menus`, `/organizations`, `/roles`, `/positions`) without a `/system` prefix.
+
+## Actor ID, session revocation, and login guards
+
+- **Canonical string user ID**: Store `sys_user.id` in `CurrentUser.extra()` under `ActorId.SYS_USER_ID_KEY` (`"sysUserId"`) and resolve it via `ActorId.resolve(user)` in all slices instead of `String.valueOf(user.userId())`.
+- **Session version enforcement**: Store `sys_user_session_version.version` in `CurrentUser.extra()` under `ActorId.SESSION_VERSION_KEY` (`"sessionVersion"`) at login, bump it atomically via `AccessRevisionPort.revokeUserSessions(...)` on password change, deactivation, or group reassignment, and enforce it via `SessionVersionInterceptor` (throwing `CredentialsExpiredException` -> HTTP `401`).
+- **Disabled accounts & BCrypt 72-byte limit**: Return `Optional.of(new AuthUser(currentUser, passwordHash, dbUser.enabled(), false))` in `DatabaseUserCredentialsProvider` so `DefaultAuthenticator` emits `BIZ_AUTH_ACCOUNT_DISABLED`; reject passwords exceeding 72 UTF-8 bytes in `Login` before calling `authenticator.authenticate(...)`.
+- **`GET /auth/me`**: Reject missing or disabled users with `CredentialsExpiredException` (HTTP `401`), and return only menus granted through `sys_group_menu` (plus their ancestor directory nodes).
 
 ## Internationalization (`VaxtMessageResolver`)
 

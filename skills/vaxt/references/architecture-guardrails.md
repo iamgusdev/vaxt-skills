@@ -10,8 +10,9 @@
 - `modules/<domainA>/` must not depend directly on `modules/<domainB>/`.
 - `@RestController` public methods must explicitly return `com.valcub.vaxt.model.ApiResponse`.
 
-## Environment and secrets
+## Environment, secrets, and test runner
 
 - Store local overrides in `.env` (copied from `.env.example`, excluded in `.gitignore`).
 - `application.yml` imports `.env` via `spring.config.import: optional:file:.env[.properties]`.
 - Never commit `.env` or hardcode `vaxt.security.jwt-secret`.
+- Configure `maven-dependency-plugin` (`properties` goal) and `maven-surefire-plugin` with `<argLine>-javaagent:${net.bytebuddy:byte-buddy-agent:jar} -XX:+EnableDynamicAgentLoading</argLine>` in `pom.xml` so Mockito inline mock maker works reliably on Java 21–25.

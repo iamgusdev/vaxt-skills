@@ -1,15 +1,15 @@
 # Dual-Track Routing
 
-## Track A: Core complex domain (`modules/organization/`, `modules/menu/` pattern)
+## Track A: Core complex domain (`modules/organization/`, `modules/menu/`, `modules/role/`, `modules/position/` pattern)
 
-Use when the domain has state transitions, invariants, optimistic locking, or events:
+Use when the domain has state transitions, invariants, optimistic concurrency, or events:
 
-- `domain/model/`: Java 21 `sealed interface` implementing `VersionedAggregate`, with each state as a `record`.
+- `domain/model/`: Java 21 immutable `record` (or `sealed interface` when modeling explicit lifecycle states). Implement `VersionedAggregate` only when the aggregate carries a real version counter.
 - `domain/event/`: `sealed interface` implementing `DomainEvent`.
 - `domain/error/`: `enum` implementing `DomainError` (`BIZ_{DOMAIN}_{REASON}`).
-- `domain/rule/`: Pure `Decider` functions (`(State, Command, ...) -> Result<CommandOutcome<State, Event>, DomainError>`) with zero Spring, Web, IO, or ORM imports.
-- `commands/` and `queries/`: One `@RestController` class per slice using sandwich orchestration (load state -> run `Decider` -> save state + `EventPublisher.publishAll(...)` -> `result.fold(ApiResponse::ok, ApiResponse::fail)`).
-- `subscribers/` and `jobs/`: Optional cross-module event listeners and scheduled jobs.
+- `domain/rule/`: Pure `Decider` functions (`(State, Command, ...) -> Result<CommandOutcome<State, Event>, DomainError>`) with zero Spring, Web, IO, or ORM imports. Guard null/blank inputs inside the decider and preserve existing flags when optional update fields are `null`.
+- `commands/` and `queries/`: One `@RestController` class per slice using sandwich orchestration (`@Transactional`, `@PreAuthorize("hasAuthority('<resource>:<action>')")`, lock/load state via `AccessRevisionPort.lockRevision()` for tree mutations -> run `Decider` -> save state with row-count check & `DuplicateKeyException` mapping + `EventPublisher.publishAll(...)` -> `result.fold(ApiResponse::ok, ApiResponse::fail)`).
+- `subscribers/` and `jobs/`: Optional cross-module event listeners (annotated `@Transactional` and scoped strictly to this module's rows, e.g., `kind = 'ROLE'` vs `'POSITION'`) and scheduled jobs.
 
 ## Track B: Simple CRUD supporting domain (`modules/user/` pattern)
 
