@@ -3,49 +3,26 @@ name: vaxt
 description: Guides Java 21 and Spring Boot 3.4.3 development on com.valcub:vaxt and vaxt-template projects. Use when implementing business modules, vertical slices, domain models, MyBatis mappers, Result-based logic, JWT/captcha security, VaxtMessageResolver i18n, @EnableVaxtRedisson, pagination, or tests.
 ---
 
-# Vaxt Development Skill
+# Vaxt
 
-Follow these guardrails and patterns whenever building or modifying a Spring Boot service on `com.valcub:vaxt` or `vaxt-template`.
+Follow these core rules whenever building or modifying a Spring Boot service on `com.valcub:vaxt` or `vaxt-template`. Read only the matching reference for the task at hand.
 
-## Hard guardrails
+## Core rules
 
-1. **Require DDL before persistence code (DDL-First)**: Never write SQL, MyBatis `@Mapper`, entity, or repository queries until exact `CREATE TABLE ...` DDL is provided. Stop and ask if missing; never guess tables or columns, and never create `db/migration/*.sql` under `src/main/resources/`.
-2. **Route modules by domain complexity (Dual-Track)**:
-   - **Track A (Core complex domain)**: Multi-state transitions, invariants, optimistic concurrency, or events (`modules/organization/`, `modules/menu/`, `modules/role/`, `modules/position/`). Use immutable `record` (or `sealed interface`) models, `DomainEvent`, `DomainError`, pure `Decider`, and sandwich orchestration in `commands/` with optimistic concurrency (`AccessRevisionPort.lockRevision()` / `verifyAndBumpRevision()` or per-row `VersionedAggregate` when the table has a `version` column).
-   - **Track B (Simple CRUD supporting domain)**: Flat CRUD without state machines (`modules/user/`). Use flat `domain/` (`record` + `DomainError`) and `repository/`, exempt from `Decider`.
-   - See [Dual-track routing](./references/dual-track-routing.md) for exact package layout and slice templates.
-3. **Permission-only authorization & resource-root routes**:
-   - Annotate every protected controller endpoint with `@PreAuthorize("hasAuthority('<resource>:<action>')")` (e.g., `users:query`, `menus:create`). Do not use role-based bypasses such as `hasRole('ADMIN')` or hardcoded `ADMIN` username/ID checks.
-   - Mount resource endpoints directly at `/<resource>` (e.g., `/users`, `/menus`, `/organizations`, `/roles`, `/positions`) without a `/system` prefix, and omit any `system:` prefix from permission codes.
-4. **Mirror tests**: Write zero-Spring, zero-Mock unit tests under `src/test/java/com/valcub/modules/<domain>/domain/` for Track A `Decider`s, add `MockMvc` slice tests (including 401/403 negative checks), and ensure `ArchitectureGuardTest` passes.
-
-## Engineering and foundation rules
-
-1. **Zero Lombok**: Use Java 21 `record` types and explicit constructor injection.
-2. **Explicit `ApiResponse<T>`**: Every `@RestController` public method must explicitly return `ApiResponse<T>` (`result.fold(..., ApiResponse::fail)`). Do not add response-wrapping advice; both `Result.Err` and `BizException` map to HTTP `200`.
-3. **MyBatis XML, SQL hygiene, and concurrency**:
-   - Put all SQL in co-located `*Mapper.xml` files next to `*Mapper.java` (never `@Select`/`@Insert`/`@Update`/`@Delete` on interfaces). `mybatis.mapper-locations` scans `classpath*:com/valcub/**/*.xml`, and `@MapperScan` covers `com.valcub.modules` and `com.valcub.integrations.persistence`.
-   - Escape user-supplied `LIKE` filters with `SqlLikeUtils.escape(q)` and `ESCAPE '!'` (avoid `ESCAPE '\'`, which breaks MySQL string literals).
-   - Batch multi-row writes with `<foreach>` inserts or `CASE WHEN` updates (never loop single-row SQL writes). Pass `Instant` from `ClockProvider.now()` rather than hardcoding `CURRENT_TIMESTAMP(3)`.
-   - Catch `DuplicateKeyException` on unique-key writes and map to `DomainError`; assert affected row counts (`== 1` / `> 0`) on `update`/`delete` before mutating child tables or publishing events. Respect FK order (e.g., upsert `sys_permission` before inserting/updating `sys_menu`).
-4. **Module isolation and cross-module reads**: Never import across `modules/<domainA>/` and `modules/<domainB>/`, and never write/delete another module's tables in SQL. Use `shared/events/` + `@Transactional` `subscribers/` scoped strictly to each module's own rows (e.g., `kind = 'ROLE'` vs `'POSITION'`). Use fine-grained read ports in `shared/port/` (`OrganizationReadPort`, `MenuReadPort`, `UserReadPort`, `AccessRevisionPort`) implemented in `integrations/persistence/`; keep `listByIds(empty)` returning `List.of()` and expose explicit `listAll()`.
-5. **Security, actor identity, and session revocation**: Set `vaxt.security.jwt-secret` to at least 32 UTF-8 bytes without hardcoded fallback defaults. Annotate public endpoints with `@PublicAccess`; inject `CurrentUser` and `RequestContext` in controllers (`VaxtContext` outside controllers), and resolve string `sys_user.id` via `ActorId.resolve(CurrentUser)` (never `String.valueOf(user.userId())`). Implement `UserCredentialsProvider` (`DatabaseUserCredentialsProvider` embedding `sessionVersion` in `CurrentUser.extra()` and passing `enabled` to `AuthUser`), `Login` (enforcing the 72-byte UTF-8 BCrypt cap), `/auth/me` (`GetCurrentSession`, filtering menus strictly by `sys_group_menu`), and `SessionVersionInterceptor` to reject revoked sessions with 401. Reuse `/auth/captcha`, `/auth/refresh`, and `/auth/logout` from `vaxt`.
-6. **Pagination, Redisson, and i18n**: Use `PageQuery` (`page=1`, `size=20`, max `200`) and `PageResult<T>.map(...)`. Enable Redis/Redisson stores and `DistributedLockHelper`/`DistributedRateLimiter` via `@EnableVaxtRedisson`. Override `ResponseCode`/`AuthError` keys in `messages*.properties` or via `@Bean VaxtMessageResolver`.
+1. **DDL-first persistence**: Require exact `CREATE TABLE ...` DDL before writing SQL, MyBatis mappers, entities, or repository queries. Stop and ask when DDL is missing, and place all MyBatis SQL in co-located `*Mapper.xml` files next to `*Mapper.java`.
+2. **Dual-track module design**: Route domains with state transitions, invariants, optimistic concurrency, or domain events to Track A (`domain/model`, `domain/event`, `domain/error`, pure `Decider`, sandwich `commands/`), and flat CRUD domains to Track B (flat `domain/`, `repository/`, `commands/`, `queries/`).
+3. **Pure Java 21 and explicit `ApiResponse<T>`**: Use Java 21 `record` types and explicit constructor injection, and return `ApiResponse<T>` directly from every `@RestController` public method (`result.fold(..., ApiResponse::fail)`).
+4. **Module isolation**: Keep each `modules/<domain>/` self-contained. Communicate across modules only through `shared/port/` read ports, `shared/events/` integration events, and `shared/domain/` pure helpers.
+5. **Permission-based auth and resource-root routes**: Mount resource endpoints at `/<resource>`, protect them with `@PreAuthorize("hasAuthority('<resource>:<action>')")` (or `@PreAuthorize("isAuthenticated()")` for shared signed-in reads), resolve actor IDs via `ActorId.resolve(CurrentUser)`, and reuse `/auth/captcha`, `/auth/refresh`, and `/auth/logout` from `vaxt`.
+6. **Mirror tests**: Write zero-Spring unit tests for Track A `Decider`s, `MockMvc` slice tests (including 401/403 checks), and keep `ArchitectureGuardTest` passing.
 
 ## References
 
-Read only the matching reference when detailed signatures or templates are needed:
-
-- [Dual-track routing and cross-module reads](./references/dual-track-routing.md)
-- [Architecture guardrails](./references/architecture-guardrails.md)
-- [Kernel, responses, and pagination](./references/kernel-and-errors.md)
-- [Security, i18n, and Redisson](./references/security-and-redisson.md)
-- [Port overrides and CurrentUser subclassing](./references/customization-ports.md)
+- Using `com.valcub:vaxt` APIs (kernel, `ApiResponse`, pagination, i18n, Redisson, ports) -> [Vaxt library reference](./references/vaxt-library.md)
+- Structuring modules, slices, `shared/` ports, ArchUnit, or tests -> [Template architecture](./references/template-architecture.md)
+- Writing MyBatis XML, SQL queries, batch writes, or concurrency locks -> [Persistence and SQL](./references/persistence-and-sql.md)
+- Implementing auth, `@PreAuthorize`, session revocation, or `/auth/me` -> [Security and auth](./references/security-and-auth.md)
 
 ## Verification
 
-Run the full Maven test suite (including `ArchitectureGuardTest`) after changes:
-
-```bash
-./mvnw clean test
-```
+Run `mvn test` after changes and confirm unit tests, `MockMvc` slice tests, and `ArchitectureGuardTest` pass.

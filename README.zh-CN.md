@@ -9,7 +9,7 @@
 ## 包含的 Skill
 
 - `skills/vaxt/`：`vaxt` 后端开发规范 Skill，覆盖 `com.valcub:vaxt` 底座（函数式内核、安全认证、`VaxtMessageResolver` 国际化、`@EnableVaxtRedisson`、分页与端口扩展）以及 `vaxt-template` 业务工程规范（DDL-First、双轨制领域建模、MyBatis XML、细粒度只读端口、零 Lombok 与 ArchUnit 守卫）。
-- `skills/vaxt-web/`：`vaxt-web` 前端开发规范 Skill，覆盖 Vue 3、TypeScript、Vite 与 `antdv-next` 约定，包括严格 `vaxt` 后端契约、扁平页面目录结构、显式组件导入、会话权限控制以及 `pnpm run ci` 门禁。
+- `skills/vaxt-web/`：`vaxt-web` 前端开发规范 Skill，覆盖 Vue 3、TypeScript、Vite、Tailwind CSS 与 `antdv-next` 约定，包括 Antdv Next 与 Tailwind CSS 优先原则、按需引入 Element Plus `ElScrollbar` 与 `ScrollCard`、`alovaInstance` 统一错误提示、严格 `vaxt` 后端契约、字典与扁平页面目录、显式导入、会话权限控制以及 `pnpm run ci` 门禁。
 
 ## 安装方式
 

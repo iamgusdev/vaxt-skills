@@ -1,31 +1,25 @@
 ---
 name: vaxt-web
-description: Guides Vue 3, TypeScript, Vite, and antdv-next frontend development on vaxt-web for vaxt / vaxt-template backends. Use when adding pages, services, composables, auth/session handling, pagination, or running CI checks in vaxt-web.
+description: Guides Vue 3, TypeScript, Vite, Tailwind CSS, and Antdv Next frontend development on vaxt-web for vaxt and vaxt-template backends. Use when adding or updating pages, layouts, scrollbars, services, composables, dictionary inputs, auth/session handling, pagination, or running CI checks in vaxt-web.
 ---
 
-# Vaxt Web Development Skill
+# Vaxt Web
 
-Follow these guardrails whenever building or modifying `vaxt-web`.
+Follow these core rules whenever working in `vaxt-web`. Read only the matching reference for the task at hand.
 
-## Hard guardrails
+## Core rules
 
-1. **Strict `vaxt` backend contracts (no shims)**:
-   - `readHttpResponse` accepts only `body.success === true && body.code === 'OK'` and returns `body.data` directly. Never add `code === 'SUCCESS'` fallbacks or implicit `{ id }` unwrapping; type write endpoints explicitly as `Promise<{ id: string }>` or `Promise<void>`.
-   - Pagination uses `page`, `size`, `items`, `total` (`PageRequest` / `PageResult` via `getPage`). Never introduce `pageNum`, `pageSize`, or `pages` mapping.
-   - Auth targets `VaxtAuthController` directly: `/auth/captcha` returns JSON `{ data: { captchaId, content } }`, `/auth/login` and `/auth/refresh` return `{ token, expiresIn }`, and refresh/logout rely on `same-origin` HttpOnly cookies serialized under `vaxt:refresh`. Never invent `refreshSessionId` or `X-Refresh-Session`.
-   - Backend resource endpoints and permission codes carry **no** `/system` or `system:` prefix: call `/users`, `/menus`, `/organizations`, `/roles`, `/positions` and check `${area}:${operation}` (e.g., `users:query`, `menus:create`).
-2. **Decouple directories from menu hierarchy**:
-   - Keep `src/pages/` flat (`index.vue`, `login.vue`, `menus.vue`, `organizations.vue`, `positions.vue`, `roles.vue`, `users.vue`), placing large single-page components under `src/pages/_components/` (excluded by `!../pages/**/_*/**` in `src/router/index.ts`, which resolves dynamic routes via `resolvePageComponent(path)`).
-   - Never create `pages/system/`, `components/system/`, `composables/system/`, or `types/system/` mirrors. Place files by role: `src/assets/`, `src/components/` (flat `PascalCase` shared components), `src/composables/`, `src/layouts/`, `src/services/`, `src/stores/`, `src/types/`, `src/utils/`.
-3. **Explicit imports and minimal dependencies**:
-   - Import every `antdv-next` and local component explicitly. Never re-enable `unplugin-vue-components` auto-imports or add `element-plus`.
-   - Control UI permission visibility with `v-if="allowed(...)"` or `hasPermission(...)` from `useSessionProfile()`. Do not add a `v-permission` directive.
-4. **Track tests and pass the full CI gate**:
-   - Keep all `*.test.ts` files tracked in Git (never ignore them in `.gitignore`) and avoid chained type assertions (`as unknown as T`) so `eslint` (`antislop: true`, `pnpm: true`) passes.
+1. **Antdv Next and Tailwind CSS first**: Build pages, components, and layouts with Antdv Next components and public APIs, using Tailwind CSS v4 for spacing, sizing, and responsive layout. Write custom components or CSS only when neither meets the requirement.
+2. **Element Plus `ElScrollbar` for scrollbars**: Import `ElScrollbar` on demand from `element-plus/es/components/scrollbar/index` (stylesheet loaded once in `src/main.ts`). Wrap each management page's query bar, table, and pagination inside one `ScrollCard`, and use `AppSelect` and `AppModal` for scrollable popups.
+3. **Centralized error reporting and contextual feedback**: Let `alovaInstance` report `ApiError` failures once through Antdv Next's context message instance. Handle recovery (preserving drafts) and inline field validation in pages, and call `useMessage()` and `useModal()` / `useConfirmDelete()` for notifications and dialogs.
+4. **Direct `vaxt` contracts**: Parse responses with `readHttpResponse` (`success === true && code === 'OK'`), paginate with `getPage` (`page`, `size`, `items`, `total`), call resource endpoints at `/<resource>`, authorize with `<resource>:<action>`, and pass `params: { revision }` on versioned writes.
+5. **Flat pages, explicit imports, and tracked tests**: Keep `src/pages/` flat with page-scoped components under `src/pages/_components/`, organize shared code by role (`src/components/`, `src/composables/`, `src/services/`, `src/stores/`, `src/types/`, `src/utils/`), import every component explicitly, and keep `*.test.ts` tracked in Git.
 
 ## References
 
-- [Contracts, layout, and component patterns](./references/contracts-and-layout.md)
+- Building UI, layouts, scrollbars, modals, or icons -> [UI, layout, and scrollbars](./references/ui-and-layout.md)
+- Writing API services, error handling, auth refresh, or routes -> [HTTP, auth, and routing](./references/http-and-auth.md)
+- Adding pages, dictionary inputs, or admin composables -> [Page patterns and directory layout](./references/page-patterns.md)
 
 ## Verification
 
@@ -35,4 +29,4 @@ Run the full CI gate after every change:
 pnpm run ci
 ```
 
-This runs `eslint .`, `vue-tsc --noEmit`, `knip`, `vitest run`, and `vue-tsc -b && vite build`.
+This runs `pnpm lint`, `pnpm typecheck`, `pnpm knip`, `pnpm test`, and `pnpm build`.

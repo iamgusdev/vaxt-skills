@@ -9,7 +9,7 @@ Official Agent Skills repository for [`vaxt`](https://github.com/iamgusdev/vaxt)
 ## Included skills
 
 - `skills/vaxt/`: Agent Skill for `com.valcub:vaxt` and `vaxt-template`. Covers DDL-first guardrails, dual-track routing, MyBatis XML placement, cross-module read ports, security, i18n, `@EnableVaxtRedisson`, pagination, and ArchUnit rules.
-- `skills/vaxt-web/`: Agent Skill for `vaxt-web` (Vue 3, TypeScript, Vite, and `antdv-next`). Covers strict `vaxt` backend contracts, flat page layout, explicit component imports, session permission checks, and the `pnpm run ci` gate.
+- `skills/vaxt-web/`: Agent Skill for `vaxt-web` (Vue 3, TypeScript, Vite, Tailwind CSS, and `antdv-next`). Covers Antdv Next + Tailwind CSS priority, on-demand Element Plus `ElScrollbar` and `ScrollCard`, centralized `alovaInstance` error reporting, strict `vaxt` backend contracts, dictionaries, flat page layout, explicit imports, session permission checks, and the `pnpm run ci` gate.
 
 ## Installation
 
