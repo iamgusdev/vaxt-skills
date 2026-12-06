@@ -31,7 +31,7 @@ return authenticator.authenticate(req.username(), req.password(), req.captchaId(
 
 ## Actor identity, session revocation, and `/auth/me`
 
-- Inject `CurrentUser` and `RequestContext` in controllers (`VaxtContext` outside controllers). Store `sys_user.id` in `CurrentUser.extra()` under `ActorId.SYS_USER_ID_KEY` (`"sysUserId"`) and resolve it with `ActorId.resolve(user)`.
-- Store `sys_user_session_version.version` in `CurrentUser.extra()` under `ActorId.SESSION_VERSION_KEY` (`"sessionVersion"`) at login, bump it atomically via `AccessRevisionPort.revokeUserSessions(...)` on password change, deactivation, or group reassignment, and enforce it with `SessionVersionInterceptor` (`CredentialsExpiredException` -> HTTP `401`).
+- Inject `CurrentUser` and `RequestContext` in controllers (`VaxtContext` outside controllers). Pass `sys_user.id` directly as `CurrentUser.userId()` (`String`), and read it via `user.userId()` or `VaxtContext.currentUserId()`.
+- Store `sys_user_session_version.version` in `CurrentUser.extra()` under `AccessRevisionPort.SESSION_VERSION_KEY` (`"sessionVersion"`) at login, bump it atomically via `AccessRevisionPort.revokeUserSessions(...)` on password change, deactivation, or group reassignment, and enforce it with `SessionVersionInterceptor` (`CredentialsExpiredException` -> HTTP `401`).
 - In `DatabaseUserCredentialsProvider`, return `Optional.of(new AuthUser(currentUser, passwordHash, dbUser.enabled(), false))` so `DefaultAuthenticator` emits `BIZ_AUTH_ACCOUNT_DISABLED`. Reject passwords exceeding 72 UTF-8 bytes in `Login` before calling `authenticator.authenticate(...)`.
 - In `GET /auth/me` (`GetCurrentSession`), reject missing or disabled users with `CredentialsExpiredException` (HTTP `401`), and return only menus granted through `sys_group_menu` plus their ancestor directory nodes.
